@@ -215,13 +215,22 @@
       $("syncTime").textContent = "Đã gửi lệnh lấy dữ liệu mới...";
 
       try {
+        // Bước 1: Thử đọc nhanh bản dữ liệu hiện có trên GAS (không tạo request mới) để hiện ngay lập tức
+        try {
+          const snapRes = await fetch(`${GAS_URL}?action=latest&_t=${Date.now()}`, { cache: "no-store" });
+          const snapJson = await snapRes.json();
+          if (snapJson.payload && Array.isArray(snapJson.payload.accounts) && snapJson.payload.accounts.length) {
+            accounts = snapJson.payload.accounts;
+            render();
+            if (snapJson.updatedAt) {
+              $("syncTime").textContent = `Đang hiện bản ${snapJson.updatedAt} • Đang kéo bản mới...`;
+            }
+          }
+        } catch (_) {}
+
+        // Bước 2: Gửi lệnh request_sync để máy tính kéo dữ liệu FB mới nhất
         const reqRes = await fetch(`${GAS_URL}?action=request_sync&_t=${Date.now()}`, { cache: "no-store" });
         const reqJson = await reqRes.json();
-
-        if (reqJson.payload && Array.isArray(reqJson.payload.accounts)) {
-          accounts = reqJson.payload.accounts;
-          render();
-        }
 
         const requestId = reqJson.requestId;
         const start = Date.now();
