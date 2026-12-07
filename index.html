@@ -16,6 +16,7 @@
       --accent: #38bdf8;
       --ok: #4ade80;
       --warn: #facc15;
+      --danger: #f87171;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
     body {
@@ -26,7 +27,7 @@
         var(--bg);
       color: var(--text);
       min-height: 100vh;
-      padding: calc(env(safe-area-inset-top) + 14px) 14px calc(env(safe-area-inset-bottom) + 20px);
+      padding: calc(env(safe-area-inset-top) + 14px) 14px calc(env(safe-area-inset-bottom) + 24px);
     }
     .header {
       display: flex;
@@ -52,15 +53,6 @@
     }
     .btn-refresh:disabled { opacity: 0.65; }
 
-    .pills { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 12px; }
-    .pill {
-      background: var(--card); border: 1px solid var(--border); color: var(--muted);
-      padding: 9px 6px; border-radius: 12px; font-size: 12px; font-weight: 600;
-    }
-    .pill.active {
-      background: rgba(56, 189, 248, 0.22); color: #fff; border-color: rgba(125, 211, 252, 0.55);
-    }
-
     .summary {
       display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 12px;
     }
@@ -69,6 +61,101 @@
     }
     .sum-box span { font-size: 11px; color: var(--muted); display: block; }
     .sum-box strong { font-size: 16px; font-weight: 700; margin-top: 3px; display: block; }
+
+    /* Khối tính dự kiến mở giới hạn + VAT 8% */
+    .calc-panel {
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 16px;
+      padding: 12px;
+      margin-bottom: 12px;
+      backdrop-filter: blur(16px);
+    }
+    .calc-title {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: var(--accent);
+      margin-bottom: 9px;
+      text-transform: uppercase;
+    }
+    .calc-input-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 12px;
+      margin-bottom: 10px;
+    }
+    .calc-input-row label {
+      font-size: 12.5px;
+      color: var(--text);
+      font-weight: 600;
+    }
+    .days-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .days-input {
+      width: 68px;
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px solid rgba(125, 211, 252, 0.5);
+      border-radius: 9px;
+      color: #fff;
+      font-size: 15px;
+      font-weight: 700;
+      text-align: center;
+      padding: 6px 8px;
+      outline: none;
+    }
+    .days-unit {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .calc-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+    .calc-box {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 11px;
+      padding: 8px 9px;
+    }
+    .calc-box span {
+      font-size: 10px;
+      color: var(--muted);
+      display: block;
+      line-height: 1.25;
+    }
+    .calc-box strong {
+      font-size: 13px;
+      font-weight: 700;
+      margin-top: 4px;
+      display: block;
+      word-break: break-word;
+    }
+    .calc-note {
+      font-size: 10.5px;
+      color: var(--muted);
+      margin-top: 7px;
+      line-height: 1.35;
+    }
+
+    .pills { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 12px; }
+    .pill {
+      background: var(--card); border: 1px solid var(--border); color: var(--muted);
+      padding: 9px 6px; border-radius: 12px; font-size: 12px; font-weight: 600;
+    }
+    .pill.active {
+      background: rgba(56, 189, 248, 0.22); color: #fff; border-color: rgba(125, 211, 252, 0.55);
+    }
 
     .card {
       background: var(--card); border: 1px solid var(--border); border-radius: 16px;
@@ -114,6 +201,35 @@
     </div>
   </div>
 
+  <!-- DỰ KIẾN MỞ GIỚI HẠN & TÍNH VAT 8% -->
+  <section class="calc-panel">
+    <div class="calc-title">Dự kiến mở giới hạn & VAT 8%</div>
+    <div class="calc-input-row">
+      <label for="daysInput">Số ngày dự kiến chạy</label>
+      <div class="days-wrap">
+        <input id="daysInput" class="days-input" type="number" inputmode="numeric" min="1" step="1" value="1" />
+        <span class="days-unit">ngày</span>
+      </div>
+    </div>
+    <div class="calc-grid">
+      <div class="calc-box">
+        <span>Cần mở thêm (Chưa VAT)</span>
+        <strong id="totalNeedOpen" style="color:#facc15">0 ₫</strong>
+      </div>
+      <div class="calc-box">
+        <span>Thuế VAT (8%)</span>
+        <strong id="totalVat8" style="color:#38bdf8">0 ₫</strong>
+      </div>
+      <div class="calc-box">
+        <span>Tổng tiền + VAT</span>
+        <strong id="totalWithVat" style="color:#4ade80">0 ₫</strong>
+      </div>
+    </div>
+    <div class="calc-note">
+      * Tính theo các TK đang hoạt động: <b>(NS chạy × Số ngày) − Giới hạn/Số dư hiện có</b>. Chi tiết từng TK hiển thị ngay bên dưới.
+    </div>
+  </section>
+
   <div class="pills">
     <button class="pill active" data-filter="all" type="button">Tất cả (<span id="cAll">0</span>)</button>
     <button class="pill" data-filter="active" type="button">Hoạt động (<span id="cAct">0</span>)</button>
@@ -127,6 +243,7 @@
   <script>
     // DÁN URL WEB APP GOOGLE APPS SCRIPT CỦA BẠN VÀO ĐÂY:
     const GAS_URL = "https://script.google.com/macros/s/AKfycbyIKTQlXKOAe2KoucYE8HMzOTnwXv3NyzW1UT-axoIpXqNgi-zyXTvebVMzblExaA0B/exec";
+    const DAYS_STORAGE_KEY = "adsflow_forecast_days_v1";
 
     let accounts = [];
     let currentFilter = "all";
@@ -139,6 +256,32 @@
       return cur === "VND" ? fmtNum(v) + " ₫" : `${fmtNum(v)} ${cur}`;
     };
 
+    function getForecastDays() {
+      const raw = parseInt($("daysInput").value, 10);
+      return Number.isFinite(raw) && raw >= 1 ? raw : 1;
+    }
+
+    // Tính số tiền cần mở giới hạn thêm cho 1 tài khoản trong N ngày
+    function calcAccountNeedOpen(acc, days) {
+      if (!acc.isActiveToday) return 0;
+      const dailyBudget = Number(acc.activeDailyBudget || 0);
+      if (dailyBudget <= 0) return 0;
+
+      // Nếu TK không đặt giới hạn chi và không dùng số dư trả trước -> không cần mở thêm
+      if (!acc.hasSpendCap && !acc.hasPrepaid) return 0;
+
+      // Hạn mức khả dụng hiện tại của TK
+      let available = 0;
+      if (acc.hasSpendCap) {
+        available = Math.max(0, Number(acc.remainingCap || 0));
+      } else if (acc.hasPrepaid) {
+        available = Math.max(0, Number(acc.prepaidBalance || 0));
+      }
+
+      const requiredTotal = dailyBudget * days;
+      return Math.max(0, requiredTotal - available);
+    }
+
     document.querySelectorAll(".pill").forEach((btn) => {
       btn.addEventListener("click", () => {
         document.querySelectorAll(".pill").forEach((b) => b.classList.remove("active"));
@@ -148,7 +291,14 @@
       });
     });
 
+    $("daysInput").addEventListener("input", () => {
+      const val = $("daysInput").value;
+      try { localStorage.setItem(DAYS_STORAGE_KEY, val); } catch (_) {}
+      render();
+    });
+
     function render() {
+      const days = getForecastDays();
       const actCount = accounts.filter((a) => a.isActiveToday).length;
       $("cAll").textContent = accounts.length;
       $("cAct").textContent = actCount;
@@ -158,6 +308,15 @@
       const sumBudget = accounts.reduce((s, a) => s + Number(a.activeDailyBudget || 0), 0);
       $("totalTodaySpend").textContent = fmtNum(Math.round(sumSpend)) + " ₫";
       $("totalActiveBudget").textContent = fmtNum(Math.round(sumBudget)) + " ₫";
+
+      // Tính tổng cần mở thêm + VAT 8% trên các TK đang hoạt động
+      const totalNeed = accounts.reduce((s, a) => s + calcAccountNeedOpen(a, days), 0);
+      const vat8 = totalNeed * 0.08;
+      const grandTotal = totalNeed + vat8;
+
+      $("totalNeedOpen").textContent = fmtNum(Math.round(totalNeed)) + " ₫";
+      $("totalVat8").textContent = fmtNum(Math.round(vat8)) + " ₫";
+      $("totalWithVat").textContent = fmtNum(Math.round(grandTotal)) + " ₫";
 
       let list = accounts;
       if (currentFilter === "active") list = accounts.filter((a) => a.isActiveToday);
@@ -178,6 +337,17 @@
         const spend = fmtMoney(acc.todaySpend, acc.currency);
         const budget = fmtMoney(acc.activeDailyBudget || 0, acc.currency);
 
+        const needOpen = calcAccountNeedOpen(acc, days);
+        const needWithVat = needOpen * 1.08;
+        const needText = !acc.isActiveToday
+          ? "0 ₫ (Không HĐ)"
+          : (!acc.hasSpendCap && !acc.hasPrepaid)
+            ? "Không giới hạn"
+            : needOpen > 0
+              ? `${fmtMoney(needOpen, acc.currency)} (+VAT: ${fmtMoney(needWithVat, acc.currency)})`
+              : "Đủ hạn mức (0 ₫)";
+        const needColor = needOpen > 0 ? "#facc15" : "#4ade80";
+
         return `
           <div class="card">
             <div class="card-top">
@@ -192,6 +362,10 @@
               <div class="col"><span>Còn lại theo GH</span><strong style="color:#38bdf8">${remCap}</strong></div>
               <div class="col"><span>Còn lại (Đã nạp)</span><strong style="color:#a78bfa">${remPre}</strong></div>
               <div class="col"><span>Chi hôm nay / NS chạy</span><strong style="color:${acc.isActiveToday ? "#4ade80" : "inherit"}">${spend} / ${budget}</strong></div>
+              <div class="col" style="grid-column: span 2; border-top: 1px solid rgba(255,255,255,0.08); padding-top: 6px; margin-top: 2px;">
+                <span>Cần mở giới hạn thêm (${days} ngày)</span>
+                <strong style="color:${needColor}">${needText}</strong>
+              </div>
             </div>
           </div>
         `;
@@ -215,7 +389,6 @@
       $("syncTime").textContent = "Đã gửi lệnh lấy dữ liệu mới...";
 
       try {
-        // Bước 1: Thử đọc nhanh bản dữ liệu hiện có trên GAS (không tạo request mới) để hiện ngay lập tức
         try {
           const snapRes = await fetch(`${GAS_URL}?action=latest&_t=${Date.now()}`, { cache: "no-store" });
           const snapJson = await snapRes.json();
@@ -228,15 +401,13 @@
           }
         } catch (_) {}
 
-        // Bước 2: Gửi lệnh request_sync để máy tính kéo dữ liệu FB mới nhất
         const reqRes = await fetch(`${GAS_URL}?action=request_sync&_t=${Date.now()}`, { cache: "no-store" });
         const reqJson = await reqRes.json();
 
         const requestId = reqJson.requestId;
         const start = Date.now();
 
-        // Chờ tối đa 25 giây để máy tính kéo FB và đẩy trả về
-        while (Date.now() - start < 25000) {
+        while (Date.now() - start < 45000) {
           await new Promise((r) => setTimeout(r, 2000));
           const pollRes = await fetch(`${GAS_URL}?action=poll&requestId=${encodeURIComponent(requestId)}&_t=${Date.now()}`, { cache: "no-store" });
           const pollJson = await pollRes.json();
@@ -269,8 +440,16 @@
 
     $("refreshBtn").addEventListener("click", triggerFreshSync);
 
-    // Tự động kích hoạt lấy dữ liệu mới khi mở app hoặc quay lại tab trên điện thoại
-    document.addEventListener("DOMContentLoaded", triggerFreshSync);
+    document.addEventListener("DOMContentLoaded", () => {
+      try {
+        const savedDays = localStorage.getItem(DAYS_STORAGE_KEY);
+        if (savedDays && parseInt(savedDays, 10) >= 1) {
+          $("daysInput").value = savedDays;
+        }
+      } catch (_) {}
+      triggerFreshSync();
+    });
+
     document.addEventListener("visibilitychange", () => {
       if (document.visibilityState === "visible") {
         triggerFreshSync();
