@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>AdsFlow Mobile</title>
+  <style>
+    :root {
+      --bg: #070b14;
+      --card: rgba(255, 255, 255, 0.08);
+      --border: rgba(255, 255, 255, 0.14);
+      --text: #f8fafc;
+      --muted: rgba(226, 232, 240, 0.65);
+      --accent: #38bdf8;
+      --ok: #4ade80;
+      --warn: #facc15;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", sans-serif;
+      background:
+        radial-gradient(circle at 15% 8%, rgba(56, 189, 248, 0.24), transparent 45%),
+        radial-gradient(circle at 85% 15%, rgba(129, 140, 248, 0.22), transparent 45%),
+        var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: calc(env(safe-area-inset-top) + 14px) 14px calc(env(safe-area-inset-bottom) + 20px);
+    }
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    h1 { font-size: 22px; font-weight: 700; letter-spacing: -0.02em; }
+    .sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .badge {
+      font-size: 11px; font-weight: 600; padding: 5px 10px; border-radius: 999px;
+      border: 1px solid var(--border); background: var(--card);
+    }
+    .badge.syncing { color: var(--warn); border-color: rgba(250, 204, 21, 0.4); }
+    .badge.done { color: var(--ok); border-color: rgba(74, 222, 128, 0.4); }
+
+    .btn-refresh {
+      width: 100%; border: 1px solid rgba(125, 211, 252, 0.45);
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.78), rgba(129, 140, 248, 0.78));
+      color: #fff; font-size: 15px; font-weight: 600; padding: 12px;
+      border-radius: 14px; cursor: pointer; margin-bottom: 12px;
+      box-shadow: 0 8px 20px rgba(56, 189, 248, 0.25);
+    }
+    .btn-refresh:disabled { opacity: 0.65; }
+
+    .pills { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 12px; }
+    .pill {
+      background: var(--card); border: 1px solid var(--border); color: var(--muted);
+      padding: 9px 6px; border-radius: 12px; font-size: 12px; font-weight: 600;
+    }
+    .pill.active {
+      background: rgba(56, 189, 248, 0.22); color: #fff; border-color: rgba(125, 211, 252, 0.55);
+    }
+
+    .summary {
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 12px;
+    }
+    .sum-box {
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 10px 12px;
+    }
+    .sum-box span { font-size: 11px; color: var(--muted); display: block; }
+    .sum-box strong { font-size: 16px; font-weight: 700; margin-top: 3px; display: block; }
+
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+      padding: 12px; margin-bottom: 10px; backdrop-filter: blur(16px);
+    }
+    .card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 8px; }
+    .acc-name { font-size: 14px; font-weight: 700; }
+    .acc-id { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .tag {
+      font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px; white-space: nowrap;
+    }
+    .tag.ok { background: rgba(34, 197, 94, 0.18); color: var(--ok); border: 1px solid rgba(74, 222, 128, 0.35); }
+    .tag.off { background: rgba(255, 255, 255, 0.08); color: var(--muted); border: 1px solid var(--border); }
+
+    .grid {
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px;
+      background: rgba(0, 0, 0, 0.22); padding: 9px; border-radius: 11px;
+    }
+    .col span { font-size: 10.5px; color: var(--muted); display: block; }
+    .col strong { font-size: 12px; font-weight: 700; margin-top: 2px; display: block; }
+    .empty { text-align: center; color: var(--muted); font-size: 13px; padding: 24px 12px; }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div>
+      <h1>AdsFlow Live</h1>
+      <div id="syncTime" class="sub">Đang gửi yêu cầu tới máy tính...</div>
+    </div>
+    <span id="statusBadge" class="badge syncing">Đang kéo mới...</span>
+  </div>
+
+  <button id="refreshBtn" class="btn-refresh" type="button">Làm mới dữ liệu ngay</button>
+
+  <div class="summary">
+    <div class="sum-box">
+      <span>Tổng chi hôm nay</span>
+      <strong id="totalTodaySpend">0 ₫</strong>
+    </div>
+    <div class="sum-box">
+      <span>Tổng NS nhóm đang chạy</span>
+      <strong id="totalActiveBudget" style="color:#4ade80">0 ₫</strong>
+    </div>
+  </div>
+
+  <div class="pills">
+    <button class="pill active" data-filter="all" type="button">Tất cả (<span id="cAll">0</span>)</button>
+    <button class="pill" data-filter="active" type="button">Hoạt động (<span id="cAct">0</span>)</button>
+    <button class="pill" data-filter="inactive" type="button">Không HĐ (<span id="cOff">0</span>)</button>
+  </div>
+
+  <div id="listContainer">
+    <div class="empty">Đang kết nối tới máy tính để lấy dữ liệu mới nhất...</div>
+  </div>
+
+  <script>
+    // DÁN URL WEB APP GOOGLE APPS SCRIPT CỦA BẠN VÀO ĐÂY:
+    const GAS_URL = "https://script.google.com/macros/s/AKfycbyIKTQlXKOAe2KoucYE8HMzOTnwXv3NyzW1UT-axoIpXqNgi-zyXTvebVMzblExaA0B/exec";
+
+    let accounts = [];
+    let currentFilter = "all";
+    let isRequesting = false;
+
+    const $ = (id) => document.getElementById(id);
+    const fmtNum = (n) => Number(n || 0).toLocaleString("vi-VN");
+    const fmtMoney = (amt, cur = "VND") => {
+      const v = Math.round(Number(amt || 0));
+      return cur === "VND" ? fmtNum(v) + " ₫" : `${fmtNum(v)} ${cur}`;
+    };
+
+    document.querySelectorAll(".pill").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".pill").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        currentFilter = btn.dataset.filter;
+        render();
+      });
+    });
+
+    function render() {
+      const actCount = accounts.filter((a) => a.isActiveToday).length;
+      $("cAll").textContent = accounts.length;
+      $("cAct").textContent = actCount;
+      $("cOff").textContent = accounts.length - actCount;
+
+      const sumSpend = accounts.reduce((s, a) => s + Number(a.todaySpend || 0), 0);
+      const sumBudget = accounts.reduce((s, a) => s + Number(a.activeDailyBudget || 0), 0);
+      $("totalTodaySpend").textContent = fmtNum(Math.round(sumSpend)) + " ₫";
+      $("totalActiveBudget").textContent = fmtNum(Math.round(sumBudget)) + " ₫";
+
+      let list = accounts;
+      if (currentFilter === "active") list = accounts.filter((a) => a.isActiveToday);
+      if (currentFilter === "inactive") list = accounts.filter((a) => !a.isActiveToday);
+
+      if (!list.length) {
+        $("listContainer").innerHTML = `<div class="empty">Không có tài khoản quảng cáo nào.</div>`;
+        return;
+      }
+
+      $("listContainer").innerHTML = list.map((acc) => {
+        const tag = acc.isActiveToday
+          ? `<span class="tag ok">Hoạt động (${acc.activeAdsetCount || 0} nhóm QC)</span>`
+          : `<span class="tag off">Không HĐ</span>`;
+        const cap = acc.hasSpendCap ? fmtMoney(acc.spendCap, acc.currency) : "Chưa cài";
+        const remCap = acc.hasSpendCap ? fmtMoney(acc.remainingCap, acc.currency) : "Không GH";
+        const remPre = acc.hasPrepaid ? fmtMoney(acc.prepaidBalance, acc.currency) : "Không có";
+        const spend = fmtMoney(acc.todaySpend, acc.currency);
+        const budget = fmtMoney(acc.activeDailyBudget || 0, acc.currency);
+
+        return `
+          <div class="card">
+            <div class="card-top">
+              <div>
+                <div class="acc-name">${acc.name}</div>
+                <div class="acc-id">ID: ${acc.account_id} • ${acc.currency}</div>
+              </div>
+              ${tag}
+            </div>
+            <div class="grid">
+              <div class="col"><span>Giới hạn cài (TK)</span><strong>${cap}</strong></div>
+              <div class="col"><span>Còn lại theo GH</span><strong style="color:#38bdf8">${remCap}</strong></div>
+              <div class="col"><span>Còn lại (Đã nạp)</span><strong style="color:#a78bfa">${remPre}</strong></div>
+              <div class="col"><span>Chi hôm nay / NS chạy</span><strong style="color:${acc.isActiveToday ? "#4ade80" : "inherit"}">${spend} / ${budget}</strong></div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    async function triggerFreshSync() {
+      if (isRequesting) return;
+      if (!GAS_URL || GAS_URL.includes("PASTE_YOUR")) {
+        $("syncTime").textContent = "Chưa cấu hình GAS_URL trong file HTML";
+        return;
+      }
+
+      isRequesting = true;
+      const btn = $("refreshBtn");
+      const badge = $("statusBadge");
+      btn.disabled = true;
+      btn.textContent = "Đang gọi máy tính kéo dữ liệu FB...";
+      badge.className = "badge syncing";
+      badge.textContent = "Đang chờ máy tính...";
+      $("syncTime").textContent = "Đã gửi lệnh lấy dữ liệu mới...";
+
+      try {
+        const reqRes = await fetch(`${GAS_URL}?action=request_sync&_t=${Date.now()}`, { cache: "no-store" });
+        const reqJson = await reqRes.json();
+
+        if (reqJson.payload && Array.isArray(reqJson.payload.accounts)) {
+          accounts = reqJson.payload.accounts;
+          render();
+        }
+
+        const requestId = reqJson.requestId;
+        const start = Date.now();
+
+        // Chờ tối đa 25 giây để máy tính kéo FB và đẩy trả về
+        while (Date.now() - start < 25000) {
+          await new Promise((r) => setTimeout(r, 2000));
+          const pollRes = await fetch(`${GAS_URL}?action=poll&requestId=${encodeURIComponent(requestId)}&_t=${Date.now()}`, { cache: "no-store" });
+          const pollJson = await pollRes.json();
+
+          if (pollJson.status === "done" && pollJson.payload && Array.isArray(pollJson.payload.accounts)) {
+            accounts = pollJson.payload.accounts;
+            render();
+            badge.className = "badge done";
+            badge.textContent = "Mới nhất";
+            $("syncTime").textContent = `Cập nhật lúc ${pollJson.updatedAt}`;
+            return;
+          }
+        }
+
+        badge.className = "badge syncing";
+        badge.textContent = "Máy tính chưa phản hồi";
+        $("syncTime").textContent = reqJson.updatedAt
+          ? `Đang hiện bản cũ lúc ${reqJson.updatedAt}`
+          : "Kiểm tra Chrome trên máy tính đang mở";
+      } catch (e) {
+        badge.className = "badge syncing";
+        badge.textContent = "Lỗi kết nối";
+        $("syncTime").textContent = e.message;
+      } finally {
+        isRequesting = false;
+        btn.disabled = false;
+        btn.textContent = "Làm mới dữ liệu ngay";
+      }
+    }
+
+    $("refreshBtn").addEventListener("click", triggerFreshSync);
+
+    // Tự động kích hoạt lấy dữ liệu mới khi mở app hoặc quay lại tab trên điện thoại
+    document.addEventListener("DOMContentLoaded", triggerFreshSync);
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible") {
+        triggerFreshSync();
+      }
+    });
+  </script>
+</body>
+</html>
