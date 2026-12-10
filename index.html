@@ -183,12 +183,12 @@
   <div class="header">
     <div>
       <h1>AdsFlow Live</h1>
-      <div id="syncTime" class="sub">Đang gửi yêu cầu tới máy tính...</div>
+      <div id="syncTime" class="sub">Đang đồng bộ số liệu...</div>
     </div>
-    <span id="statusBadge" class="badge syncing">Đang kéo mới...</span>
+    <span id="statusBadge" class="badge syncing">Đang đồng bộ</span>
   </div>
 
-  <button id="refreshBtn" class="btn-refresh" type="button">Làm mới dữ liệu ngay</button>
+  <button id="refreshBtn" class="btn-refresh" type="button">Cập nhật số liệu</button>
 
   <div class="summary">
     <div class="sum-box">
@@ -237,17 +237,20 @@
   </div>
 
   <div id="listContainer">
-    <div class="empty">Đang kết nối tới máy tính để lấy dữ liệu mới nhất...</div>
+    <div class="empty">Đang tải dữ liệu tài khoản quảng cáo...</div>
   </div>
 
   <script>
     // DÁN URL WEB APP GOOGLE APPS SCRIPT CỦA BẠN VÀO ĐÂY:
     const GAS_URL = "https://script.google.com/macros/s/AKfycbyIKTQlXKOAe2KoucYE8HMzOTnwXv3NyzW1UT-axoIpXqNgi-zyXTvebVMzblExaA0B/exec";
     const DAYS_STORAGE_KEY = "adsflow_forecast_days_v1";
+    const SNAPSHOT_STORAGE_KEY = "adsflow_last_snapshot_v1";
 
     let accounts = [];
+    let currentUpdatedAt = "";
     let currentFilter = "all";
     let isRequesting = false;
+    let requestStartedAt = 0;
 
     const $ = (id) => document.getElementById(id);
     const fmtNum = (n) => Number(n || 0).toLocaleString("vi-VN");
@@ -261,16 +264,12 @@
       return Number.isFinite(raw) && raw >= 1 ? raw : 1;
     }
 
-    // Tính số tiền cần mở giới hạn thêm cho 1 tài khoản trong N ngày
     function calcAccountNeedOpen(acc, days) {
       if (!acc.isActiveToday) return 0;
       const dailyBudget = Number(acc.activeDailyBudget || 0);
       if (dailyBudget <= 0) return 0;
-
-      // Nếu TK không đặt giới hạn chi và không dùng số dư trả trước -> không cần mở thêm
       if (!acc.hasSpendCap && !acc.hasPrepaid) return 0;
 
-      // Hạn mức khả dụng hiện tại của TK
       let available = 0;
       if (acc.hasSpendCap) {
         available = Math.max(0, Number(acc.remainingCap || 0));
@@ -280,6 +279,29 @@
 
       const requiredTotal = dailyBudget * days;
       return Math.max(0, requiredTotal - available);
+    }
+
+    function applySnapshot(newAccounts, updatedAt) {
+      if (!Array.isArray(newAccounts) || !newAccounts.length) return false;
+      accounts = newAccounts;
+      if (updatedAt) currentUpdatedAt = String(updatedAt);
+      try {
+        localStorage.setItem(
+          SNAPSHOT_STORAGE_KEY,
+          JSON.stringify({ accounts, updatedAt: currentUpdatedAt })
+        );
+      } catch (_) {}
+      render();
+      return true;
+    }
+
+    function markSyncDone(updatedAt) {
+      const badge = $("statusBadge");
+      badge.className = "badge done";
+      badge.textContent = "Đã đồng bộ";
+      $("syncTime").textContent = updatedAt
+        ? `Cập nhật lúc ${updatedAt}`
+        : "Số liệu đã được cập nhật";
     }
 
     document.querySelectorAll(".pill").forEach((btn) => {
@@ -309,7 +331,6 @@
       $("totalTodaySpend").textContent = fmtNum(Math.round(sumSpend)) + " ₫";
       $("totalActiveBudget").textContent = fmtNum(Math.round(sumBudget)) + " ₫";
 
-      // Tính tổng cần mở thêm + VAT 8% trên các TK đang hoạt động
       const totalNeed = accounts.reduce((s, a) => s + calcAccountNeedOpen(a, days), 0);
       const vat8 = totalNeed * 0.08;
       const grandTotal = totalNeed + vat8;
@@ -372,69 +393,122 @@
       }).join("");
     }
 
+    async function fetchLatestOnly() {
+      const snapRes = await fetch(`${GAS_URL}?action=latest&_t=${Date.now()}`, { cache: "no-store" });
+      return await snapRes.json();
+    }
+
     async function triggerFreshSync() {
-      if (isRequesting) return;
+      // Chống kẹt isRequesting khi iOS đóng băng tiến trình nền
+      if (isRequesting && Date.now() - requestStartedAt < 50000) return;
+
       if (!GAS_URL || GAS_URL.includes("PASTE_YOUR")) {
-        $("syncTime").textContent = "Chưa cấu hình GAS_URL trong file HTML";
+        $("syncTime").textContent = "Chưa cấu hình GAS_URL";
         return;
       }
 
       isRequesting = true;
+      requestStartedAt = Date.now();
       const btn = $("refreshBtn");
       const badge = $("statusBadge");
+
       btn.disabled = true;
-      btn.textContent = "Đang gọi máy tính kéo dữ liệu FB...";
+      btn.textContent = "Đang đồng bộ số liệu...";
       badge.className = "badge syncing";
-      badge.textContent = "Đang chờ máy tính...";
-      $("syncTime").textContent = "Đã gửi lệnh lấy dữ liệu mới...";
+      badge.textContent = "Đang đồng bộ";
+      $("syncTime").textContent = currentUpdatedAt
+        ? `Cập nhật lúc ${currentUpdatedAt} • Đang làm mới...`
+        : "Đang đồng bộ số liệu...";
+
+      const baselineUpdatedAt = currentUpdatedAt;
 
       try {
+        // 1. Đọc nhanh snapshot mới nhất hiện có trên server
         try {
-          const snapRes = await fetch(`${GAS_URL}?action=latest&_t=${Date.now()}`, { cache: "no-store" });
-          const snapJson = await snapRes.json();
+          const snapJson = await fetchLatestOnly();
           if (snapJson.payload && Array.isArray(snapJson.payload.accounts) && snapJson.payload.accounts.length) {
-            accounts = snapJson.payload.accounts;
-            render();
+            const prevTime = currentUpdatedAt;
+            applySnapshot(snapJson.payload.accounts, snapJson.updatedAt);
             if (snapJson.updatedAt) {
-              $("syncTime").textContent = `Đang hiện bản ${snapJson.updatedAt} • Đang kéo bản mới...`;
+              $("syncTime").textContent = `Cập nhật lúc ${snapJson.updatedAt} • Đang làm mới...`;
+            }
+            // Nếu ngay lúc mở app đã có bản mới hơn bản cache trên máy thì chốt luôn
+            if (prevTime && snapJson.updatedAt && snapJson.updatedAt !== prevTime) {
+              markSyncDone(snapJson.updatedAt);
+              return;
             }
           }
         } catch (_) {}
 
+        const beforeSyncUpdatedAt = currentUpdatedAt || baselineUpdatedAt;
+
+        // 2. Gửi yêu cầu đồng bộ mới
         const reqRes = await fetch(`${GAS_URL}?action=request_sync&_t=${Date.now()}`, { cache: "no-store" });
         const reqJson = await reqRes.json();
 
         const requestId = reqJson.requestId;
         const start = Date.now();
 
+        // 3. Kiểm tra song song poll(requestId) và latest(updatedAt) để không bao giờ bị treo
         while (Date.now() - start < 45000) {
-          await new Promise((r) => setTimeout(r, 2000));
-          const pollRes = await fetch(`${GAS_URL}?action=poll&requestId=${encodeURIComponent(requestId)}&_t=${Date.now()}`, { cache: "no-store" });
-          const pollJson = await pollRes.json();
+          await new Promise((r) => setTimeout(r, 2500));
 
-          if (pollJson.status === "done" && pollJson.payload && Array.isArray(pollJson.payload.accounts)) {
-            accounts = pollJson.payload.accounts;
-            render();
-            badge.className = "badge done";
-            badge.textContent = "Mới nhất";
-            $("syncTime").textContent = `Cập nhật lúc ${pollJson.updatedAt}`;
-            return;
-          }
+          try {
+            const [pollJson, latestJson] = await Promise.all([
+              fetch(`${GAS_URL}?action=poll&requestId=${encodeURIComponent(requestId)}&_t=${Date.now()}`, { cache: "no-store" })
+                .then((r) => r.json())
+                .catch(() => null),
+              fetchLatestOnly().catch(() => null)
+            ]);
+
+            if (pollJson && pollJson.status === "done" && pollJson.payload && Array.isArray(pollJson.payload.accounts)) {
+              applySnapshot(pollJson.payload.accounts, pollJson.updatedAt);
+              markSyncDone(pollJson.updatedAt);
+              return;
+            }
+
+            if (
+              latestJson &&
+              latestJson.payload &&
+              Array.isArray(latestJson.payload.accounts) &&
+              latestJson.payload.accounts.length &&
+              latestJson.updatedAt &&
+              latestJson.updatedAt !== beforeSyncUpdatedAt
+            ) {
+              applySnapshot(latestJson.payload.accounts, latestJson.updatedAt);
+              markSyncDone(latestJson.updatedAt);
+              return;
+            }
+          } catch (_) {}
         }
 
+        // 4. Hết thời gian chờ: kiểm tra lần cuối bản latest trước khi dừng
+        try {
+          const finalSnap = await fetchLatestOnly();
+          if (finalSnap && finalSnap.payload && Array.isArray(finalSnap.payload.accounts) && finalSnap.payload.accounts.length) {
+            applySnapshot(finalSnap.payload.accounts, finalSnap.updatedAt);
+            if (finalSnap.updatedAt && finalSnap.updatedAt !== beforeSyncUpdatedAt) {
+              markSyncDone(finalSnap.updatedAt);
+              return;
+            }
+          }
+        } catch (_) {}
+
         badge.className = "badge syncing";
-        badge.textContent = "Máy tính chưa phản hồi";
-        $("syncTime").textContent = reqJson.updatedAt
-          ? `Đang hiện bản cũ lúc ${reqJson.updatedAt}`
-          : "Kiểm tra Chrome trên máy tính đang mở";
+        badge.textContent = "Chưa có dữ liệu mới";
+        $("syncTime").textContent = currentUpdatedAt
+          ? `Cập nhật lúc ${currentUpdatedAt}`
+          : "Tạm thời chưa nhận được phản hồi";
       } catch (e) {
         badge.className = "badge syncing";
-        badge.textContent = "Lỗi kết nối";
-        $("syncTime").textContent = e.message;
+        badge.textContent = "Mất kết nối";
+        $("syncTime").textContent = currentUpdatedAt
+          ? `Cập nhật lúc ${currentUpdatedAt} • Mất kết nối`
+          : "Không thể kết nối máy chủ";
       } finally {
         isRequesting = false;
         btn.disabled = false;
-        btn.textContent = "Làm mới dữ liệu ngay";
+        btn.textContent = "Cập nhật số liệu";
       }
     }
 
@@ -445,6 +519,15 @@
         const savedDays = localStorage.getItem(DAYS_STORAGE_KEY);
         if (savedDays && parseInt(savedDays, 10) >= 1) {
           $("daysInput").value = savedDays;
+        }
+        const savedSnap = JSON.parse(localStorage.getItem(SNAPSHOT_STORAGE_KEY) || "null");
+        if (savedSnap && Array.isArray(savedSnap.accounts) && savedSnap.accounts.length) {
+          accounts = savedSnap.accounts;
+          currentUpdatedAt = savedSnap.updatedAt || "";
+          render();
+          if (currentUpdatedAt) {
+            $("syncTime").textContent = `Cập nhật lúc ${currentUpdatedAt}`;
+          }
         }
       } catch (_) {}
       triggerFreshSync();
