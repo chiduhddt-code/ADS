@@ -4,78 +4,111 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <title>AdsFlow Mobile</title>
   <style>
     :root {
-      --bg: #070b14;
-      --card: rgba(255, 255, 255, 0.08);
-      --border: rgba(255, 255, 255, 0.14);
-      --text: #f8fafc;
-      --muted: rgba(226, 232, 240, 0.65);
-      --accent: #38bdf8;
-      --ok: #4ade80;
-      --warn: #facc15;
-      --danger: #f87171;
+      --bg: #f4f7fb;
+      --card: rgba(255, 255, 255, 0.72);
+      --card-strong: rgba(255, 255, 255, 0.86);
+      --border: rgba(255, 255, 255, 0.92);
+      --border-subtle: rgba(148, 163, 184, 0.24);
+      --text: #0f172a;
+      --muted: #64748b;
+      --accent: #0ea5e9;
+      --ok: #16a34a;
+      --warn: #d97706;
+      --purple: #8b5cf6;
+      --shadow: 0 10px 30px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
     }
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", sans-serif;
       background:
-        radial-gradient(circle at 15% 8%, rgba(56, 189, 248, 0.24), transparent 45%),
-        radial-gradient(circle at 85% 15%, rgba(129, 140, 248, 0.22), transparent 45%),
+        radial-gradient(circle at 8% 12%, rgba(253, 186, 116, 0.34), transparent 46%),
+        radial-gradient(circle at 92% 16%, rgba(125, 211, 252, 0.38), transparent 48%),
+        radial-gradient(circle at 86% 85%, rgba(167, 243, 208, 0.36), transparent 48%),
+        radial-gradient(circle at 14% 82%, rgba(196, 181, 253, 0.26), transparent 46%),
         var(--bg);
+      background-attachment: fixed;
       color: var(--text);
       min-height: 100vh;
       padding: calc(env(safe-area-inset-top) + 14px) 14px calc(env(safe-area-inset-bottom) + 24px);
     }
+
     .header {
       display: flex;
       justify-content: space-between;
       align-items: center;
+      background: var(--card);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(22px) saturate(160%);
+      -webkit-backdrop-filter: blur(22px) saturate(160%);
+      border-radius: 20px;
+      padding: 12px 14px;
       margin-bottom: 12px;
     }
-    h1 { font-size: 22px; font-weight: 700; letter-spacing: -0.02em; }
-    .sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    h1 { font-size: 20px; font-weight: 700; letter-spacing: -0.02em; color: #0f172a; }
+    .sub { font-size: 12px; color: var(--muted); margin-top: 2px; font-weight: 500; }
     .badge {
-      font-size: 11px; font-weight: 600; padding: 5px 10px; border-radius: 999px;
-      border: 1px solid var(--border); background: var(--card);
+      font-size: 11px; font-weight: 700; padding: 5px 11px; border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      background: rgba(255, 255, 255, 0.85);
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+      white-space: nowrap;
     }
-    .badge.syncing { color: var(--warn); border-color: rgba(250, 204, 21, 0.4); }
-    .badge.done { color: var(--ok); border-color: rgba(74, 222, 128, 0.4); }
+    .badge.syncing { color: var(--warn); background: rgba(254, 243, 199, 0.85); border-color: rgba(251, 191, 36, 0.45); }
+    .badge.done { color: var(--ok); background: rgba(220, 252, 231, 0.88); border-color: rgba(74, 222, 128, 0.45); }
 
     .btn-refresh {
-      width: 100%; border: 1px solid rgba(125, 211, 252, 0.45);
-      background: linear-gradient(135deg, rgba(56, 189, 248, 0.78), rgba(129, 140, 248, 0.78));
-      color: #fff; font-size: 15px; font-weight: 600; padding: 12px;
-      border-radius: 14px; cursor: pointer; margin-bottom: 12px;
-      box-shadow: 0 8px 20px rgba(56, 189, 248, 0.25);
+      width: 100%;
+      border: 1px solid rgba(255, 255, 255, 0.75);
+      background: linear-gradient(135deg, #0ea5e9, #38bdf8);
+      color: #ffffff;
+      font-size: 15px;
+      font-weight: 700;
+      padding: 12px;
+      border-radius: 16px;
+      cursor: pointer;
+      margin-bottom: 12px;
+      box-shadow: 0 10px 22px rgba(14, 165, 233, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+      transition: transform 0.12s ease, opacity 0.15s ease;
     }
+    .btn-refresh:active { transform: scale(0.99); }
     .btn-refresh:disabled { opacity: 0.65; }
 
     .summary {
-      display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 12px;
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 9px; margin-bottom: 12px;
     }
     .sum-box {
-      background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 10px 12px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(22px) saturate(160%);
+      -webkit-backdrop-filter: blur(22px) saturate(160%);
+      border-radius: 18px;
+      padding: 11px 13px;
     }
-    .sum-box span { font-size: 11px; color: var(--muted); display: block; }
-    .sum-box strong { font-size: 16px; font-weight: 700; margin-top: 3px; display: block; }
+    .sum-box span { font-size: 11px; color: var(--muted); display: block; font-weight: 600; }
+    .sum-box strong { font-size: 16.5px; font-weight: 700; margin-top: 4px; display: block; color: #0f172a; }
 
     /* Khối tính dự kiến mở giới hạn + VAT 8% */
     .calc-panel {
-      background: rgba(15, 23, 42, 0.65);
-      border: 1px solid rgba(56, 189, 248, 0.35);
-      border-radius: 16px;
-      padding: 12px;
+      background: var(--card);
+      border: 1px solid rgba(139, 92, 246, 0.35);
+      box-shadow: 0 12px 30px rgba(139, 92, 246, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+      border-radius: 20px;
+      padding: 13px;
       margin-bottom: 12px;
-      backdrop-filter: blur(16px);
+      backdrop-filter: blur(22px) saturate(160%);
+      -webkit-backdrop-filter: blur(22px) saturate(160%);
     }
     .calc-title {
       font-size: 12px;
       font-weight: 700;
-      letter-spacing: 0.04em;
-      color: var(--accent);
+      letter-spacing: 0.03em;
+      color: #0f172a;
       margin-bottom: 9px;
       text-transform: uppercase;
     }
@@ -84,15 +117,15 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid var(--border);
-      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.72);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
       padding: 8px 12px;
       margin-bottom: 10px;
     }
     .calc-input-row label {
       font-size: 12.5px;
-      color: var(--text);
+      color: #1e293b;
       font-weight: 600;
     }
     .days-wrap {
@@ -102,15 +135,16 @@
     }
     .days-input {
       width: 68px;
-      background: rgba(0, 0, 0, 0.35);
-      border: 1px solid rgba(125, 211, 252, 0.5);
-      border-radius: 9px;
-      color: #fff;
+      background: #ffffff;
+      border: 1px solid rgba(14, 165, 233, 0.45);
+      border-radius: 10px;
+      color: #0f172a;
       font-size: 15px;
       font-weight: 700;
       text-align: center;
       padding: 6px 8px;
       outline: none;
+      box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.05);
     }
     .days-unit {
       font-size: 12px;
@@ -120,17 +154,29 @@
     .calc-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
+      gap: 7px;
     }
     .calc-box {
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      border-radius: 11px;
-      padding: 8px 9px;
+      border-radius: 14px;
+      padding: 9px 9px;
+      border: 1px solid rgba(255, 255, 255, 0.8);
+    }
+    .calc-box:nth-child(1) {
+      background: rgba(254, 243, 199, 0.72);
+      border-color: rgba(251, 191, 36, 0.32);
+    }
+    .calc-box:nth-child(2) {
+      background: rgba(224, 242, 254, 0.75);
+      border-color: rgba(56, 189, 248, 0.32);
+    }
+    .calc-box:nth-child(3) {
+      background: rgba(220, 252, 231, 0.75);
+      border-color: rgba(74, 222, 128, 0.34);
     }
     .calc-box span {
       font-size: 10px;
-      color: var(--muted);
+      color: #475569;
+      font-weight: 600;
       display: block;
       line-height: 1.25;
     }
@@ -144,38 +190,67 @@
     .calc-note {
       font-size: 10.5px;
       color: var(--muted);
-      margin-top: 7px;
+      margin-top: 8px;
       line-height: 1.35;
     }
 
-    .pills { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 12px; }
+    .pills {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-bottom: 12px;
+      background: rgba(255, 255, 255, 0.58);
+      border: 1px solid var(--border);
+      padding: 4px;
+      border-radius: 999px;
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+    }
     .pill {
-      background: var(--card); border: 1px solid var(--border); color: var(--muted);
-      padding: 9px 6px; border-radius: 12px; font-size: 12px; font-weight: 600;
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--muted);
+      padding: 8px 6px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
     }
     .pill.active {
-      background: rgba(56, 189, 248, 0.22); color: #fff; border-color: rgba(125, 211, 252, 0.55);
+      background: #0ea5e9;
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(14, 165, 233, 0.28);
     }
 
     .card {
-      background: var(--card); border: 1px solid var(--border); border-radius: 16px;
-      padding: 12px; margin-bottom: 10px; backdrop-filter: blur(16px);
+      background: var(--card);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      border-radius: 20px;
+      padding: 13px;
+      margin-bottom: 10px;
+      backdrop-filter: blur(22px) saturate(160%);
+      -webkit-backdrop-filter: blur(22px) saturate(160%);
     }
-    .card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 8px; }
-    .acc-name { font-size: 14px; font-weight: 700; }
-    .acc-id { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 9px; }
+    .acc-name { font-size: 14.5px; font-weight: 700; color: #0f172a; }
+    .acc-id { font-size: 11px; color: var(--muted); margin-top: 2px; font-weight: 500; }
     .tag {
-      font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px; white-space: nowrap;
+      font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 999px; white-space: nowrap;
     }
-    .tag.ok { background: rgba(34, 197, 94, 0.18); color: var(--ok); border: 1px solid rgba(74, 222, 128, 0.35); }
-    .tag.off { background: rgba(255, 255, 255, 0.08); color: var(--muted); border: 1px solid var(--border); }
+    .tag.ok { background: rgba(220, 252, 231, 0.9); color: #16a34a; border: 1px solid rgba(74, 222, 128, 0.45); }
+    .tag.off { background: rgba(241, 245, 249, 0.9); color: #64748b; border: 1px solid rgba(203, 213, 225, 0.6); }
 
     .grid {
       display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px;
-      background: rgba(0, 0, 0, 0.22); padding: 9px; border-radius: 11px;
+      background: rgba(255, 255, 255, 0.62);
+      border: 1px solid rgba(226, 232, 240, 0.7);
+      padding: 10px;
+      border-radius: 14px;
     }
-    .col span { font-size: 10.5px; color: var(--muted); display: block; }
-    .col strong { font-size: 12px; font-weight: 700; margin-top: 2px; display: block; }
+    .col span { font-size: 10.5px; color: var(--muted); display: block; font-weight: 500; }
+    .col strong { font-size: 12.5px; font-weight: 700; margin-top: 2px; display: block; color: #0f172a; }
     .empty { text-align: center; color: var(--muted); font-size: 13px; padding: 24px 12px; }
   </style>
 </head>
@@ -197,7 +272,7 @@
     </div>
     <div class="sum-box">
       <span>Tổng NS nhóm đang chạy</span>
-      <strong id="totalActiveBudget" style="color:#4ade80">0 ₫</strong>
+      <strong id="totalActiveBudget" style="color:#16a34a">0 ₫</strong>
     </div>
   </div>
 
@@ -214,15 +289,15 @@
     <div class="calc-grid">
       <div class="calc-box">
         <span>Cần mở thêm (Chưa VAT)</span>
-        <strong id="totalNeedOpen" style="color:#facc15">0 ₫</strong>
+        <strong id="totalNeedOpen" style="color:#d97706">0 ₫</strong>
       </div>
       <div class="calc-box">
         <span>Thuế VAT (8%)</span>
-        <strong id="totalVat8" style="color:#38bdf8">0 ₫</strong>
+        <strong id="totalVat8" style="color:#0284c7">0 ₫</strong>
       </div>
       <div class="calc-box">
         <span>Tổng tiền + VAT</span>
-        <strong id="totalWithVat" style="color:#4ade80">0 ₫</strong>
+        <strong id="totalWithVat" style="color:#16a34a">0 ₫</strong>
       </div>
     </div>
     <div class="calc-note">
@@ -367,7 +442,7 @@
             : needOpen > 0
               ? `${fmtMoney(needOpen, acc.currency)} (+VAT: ${fmtMoney(needWithVat, acc.currency)})`
               : "Đủ hạn mức (0 ₫)";
-        const needColor = needOpen > 0 ? "#facc15" : "#4ade80";
+        const needColor = needOpen > 0 ? "#d97706" : "#16a34a";
 
         return `
           <div class="card">
@@ -380,10 +455,10 @@
             </div>
             <div class="grid">
               <div class="col"><span>Giới hạn cài (TK)</span><strong>${cap}</strong></div>
-              <div class="col"><span>Còn lại theo GH</span><strong style="color:#38bdf8">${remCap}</strong></div>
-              <div class="col"><span>Còn lại (Đã nạp)</span><strong style="color:#a78bfa">${remPre}</strong></div>
-              <div class="col"><span>Chi hôm nay / NS chạy</span><strong style="color:${acc.isActiveToday ? "#4ade80" : "inherit"}">${spend} / ${budget}</strong></div>
-              <div class="col" style="grid-column: span 2; border-top: 1px solid rgba(255,255,255,0.08); padding-top: 6px; margin-top: 2px;">
+              <div class="col"><span>Còn lại theo GH</span><strong style="color:#0284c7">${remCap}</strong></div>
+              <div class="col"><span>Còn lại (Đã nạp)</span><strong style="color:#7c3aed">${remPre}</strong></div>
+              <div class="col"><span>Chi hôm nay / NS chạy</span><strong style="color:${acc.isActiveToday ? "#16a34a" : "#0f172a"}">${spend} / ${budget}</strong></div>
+              <div class="col" style="grid-column: span 2; border-top: 1px solid rgba(148,163,184,0.22); padding-top: 6px; margin-top: 2px;">
                 <span>Cần mở giới hạn thêm (${days} ngày)</span>
                 <strong style="color:${needColor}">${needText}</strong>
               </div>
@@ -399,7 +474,6 @@
     }
 
     async function triggerFreshSync() {
-      // Chống kẹt isRequesting khi iOS đóng băng tiến trình nền
       if (isRequesting && Date.now() - requestStartedAt < 50000) return;
 
       if (!GAS_URL || GAS_URL.includes("PASTE_YOUR")) {
@@ -423,7 +497,6 @@
       const baselineUpdatedAt = currentUpdatedAt;
 
       try {
-        // 1. Đọc nhanh snapshot mới nhất hiện có trên server
         try {
           const snapJson = await fetchLatestOnly();
           if (snapJson.payload && Array.isArray(snapJson.payload.accounts) && snapJson.payload.accounts.length) {
@@ -432,7 +505,6 @@
             if (snapJson.updatedAt) {
               $("syncTime").textContent = `Cập nhật lúc ${snapJson.updatedAt} • Đang làm mới...`;
             }
-            // Nếu ngay lúc mở app đã có bản mới hơn bản cache trên máy thì chốt luôn
             if (prevTime && snapJson.updatedAt && snapJson.updatedAt !== prevTime) {
               markSyncDone(snapJson.updatedAt);
               return;
@@ -442,14 +514,12 @@
 
         const beforeSyncUpdatedAt = currentUpdatedAt || baselineUpdatedAt;
 
-        // 2. Gửi yêu cầu đồng bộ mới
         const reqRes = await fetch(`${GAS_URL}?action=request_sync&_t=${Date.now()}`, { cache: "no-store" });
         const reqJson = await reqRes.json();
 
         const requestId = reqJson.requestId;
         const start = Date.now();
 
-        // 3. Kiểm tra song song poll(requestId) và latest(updatedAt) để không bao giờ bị treo
         while (Date.now() - start < 45000) {
           await new Promise((r) => setTimeout(r, 2500));
 
@@ -482,7 +552,6 @@
           } catch (_) {}
         }
 
-        // 4. Hết thời gian chờ: kiểm tra lần cuối bản latest trước khi dừng
         try {
           const finalSnap = await fetchLatestOnly();
           if (finalSnap && finalSnap.payload && Array.isArray(finalSnap.payload.accounts) && finalSnap.payload.accounts.length) {
