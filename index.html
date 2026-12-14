@@ -1,4 +1,4 @@
-<!doctype html>
+html_code = """<!doctype html>
 <html lang="vi">
 <head>
   <meta charset="UTF-8" />
@@ -9,8 +9,13 @@
   <style>
     :root {
       --bg: #f4f7fb;
+      --body-grad:
+        radial-gradient(circle at 8% 12%, rgba(253, 186, 116, 0.34), transparent 46%),
+        radial-gradient(circle at 92% 16%, rgba(125, 211, 252, 0.38), transparent 48%),
+        radial-gradient(circle at 86% 85%, rgba(167, 243, 208, 0.36), transparent 48%),
+        radial-gradient(circle at 14% 82%, rgba(196, 181, 253, 0.26), transparent 46%),
+        #f4f7fb;
       --card: rgba(255, 255, 255, 0.72);
-      --card-strong: rgba(255, 255, 255, 0.86);
       --border: rgba(255, 255, 255, 0.92);
       --border-subtle: rgba(148, 163, 184, 0.24);
       --text: #0f172a;
@@ -18,28 +23,115 @@
       --accent: #0ea5e9;
       --ok: #16a34a;
       --warn: #d97706;
-      --purple: #8b5cf6;
       --shadow: 0 10px 30px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+
+      --badge-bg: rgba(255, 255, 255, 0.85);
+      --badge-sync-bg: rgba(254, 243, 199, 0.85);
+      --badge-sync-border: rgba(251, 191, 36, 0.45);
+      --badge-done-bg: rgba(220, 252, 231, 0.88);
+      --badge-done-border: rgba(74, 222, 128, 0.45);
+
+      --calc-panel-border: rgba(139, 92, 246, 0.35);
+      --calc-panel-shadow: 0 12px 30px rgba(139, 92, 246, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+      --input-row-bg: rgba(255, 255, 255, 0.72);
+      --input-bg: #ffffff;
+      --input-color: #0f172a;
+
+      --box1-bg: rgba(254, 243, 199, 0.72);
+      --box1-border: rgba(251, 191, 36, 0.32);
+      --box2-bg: rgba(224, 242, 254, 0.75);
+      --box2-border: rgba(56, 189, 248, 0.32);
+      --box3-bg: rgba(220, 252, 231, 0.75);
+      --box3-border: rgba(74, 222, 128, 0.34);
+      --box-label: #475569;
+
+      --pills-bg: rgba(255, 255, 255, 0.58);
+      --grid-bg: rgba(255, 255, 255, 0.62);
+      --grid-border: rgba(226, 232, 240, 0.7);
+      --tag-ok-bg: rgba(220, 252, 231, 0.9);
+      --tag-ok-border: rgba(74, 222, 128, 0.45);
+      --tag-off-bg: rgba(241, 245, 249, 0.9);
+      --tag-off-color: #64748b;
+      --tag-off-border: rgba(203, 213, 225, 0.6);
+
+      --c-need: #d97706;
+      --c-vat: #0284c7;
+      --c-total: #16a34a;
+      --c-remcap: #0284c7;
+      --c-rempre: #7c3aed;
+      --c-active: #16a34a;
     }
+
+    html[data-theme="dark"] {
+      --bg: #070b14;
+      --body-grad:
+        radial-gradient(circle at 12% 10%, rgba(56, 189, 248, 0.22), transparent 45%),
+        radial-gradient(circle at 88% 15%, rgba(129, 140, 248, 0.22), transparent 45%),
+        radial-gradient(circle at 82% 85%, rgba(16, 185, 129, 0.14), transparent 46%),
+        #070b14;
+      --card: rgba(255, 255, 255, 0.08);
+      --border: rgba(255, 255, 255, 0.14);
+      --border-subtle: rgba(255, 255, 255, 0.12);
+      --text: #f8fafc;
+      --muted: rgba(226, 232, 240, 0.65);
+      --accent: #38bdf8;
+      --ok: #4ade80;
+      --warn: #facc15;
+      --shadow: 0 10px 28px rgba(0, 0, 0, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+
+      --badge-bg: rgba(255, 255, 255, 0.08);
+      --badge-sync-bg: rgba(250, 204, 21, 0.14);
+      --badge-sync-border: rgba(250, 204, 21, 0.4);
+      --badge-done-bg: rgba(74, 222, 128, 0.16);
+      --badge-done-border: rgba(74, 222, 128, 0.4);
+
+      --calc-panel-border: rgba(56, 189, 248, 0.35);
+      --calc-panel-shadow: 0 12px 30px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+      --input-row-bg: rgba(255, 255, 255, 0.06);
+      --input-bg: rgba(0, 0, 0, 0.35);
+      --input-color: #ffffff;
+
+      --box1-bg: rgba(250, 204, 21, 0.12);
+      --box1-border: rgba(250, 204, 21, 0.28);
+      --box2-bg: rgba(56, 189, 248, 0.12);
+      --box2-border: rgba(56, 189, 248, 0.28);
+      --box3-bg: rgba(74, 222, 128, 0.12);
+      --box3-border: rgba(74, 222, 128, 0.28);
+      --box-label: rgba(226, 232, 240, 0.72);
+
+      --pills-bg: rgba(255, 255, 255, 0.07);
+      --grid-bg: rgba(0, 0, 0, 0.24);
+      --grid-border: rgba(255, 255, 255, 0.08);
+      --tag-ok-bg: rgba(34, 197, 94, 0.18);
+      --tag-ok-border: rgba(74, 222, 128, 0.35);
+      --tag-off-bg: rgba(255, 255, 255, 0.08);
+      --tag-off-color: rgba(226, 232, 240, 0.65);
+      --tag-off-border: rgba(255, 255, 255, 0.14);
+
+      --c-need: #facc15;
+      --c-vat: #38bdf8;
+      --c-total: #4ade80;
+      --c-remcap: #38bdf8;
+      --c-rempre: #a78bfa;
+      --c-active: #4ade80;
+    }
+
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
     body {
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", sans-serif;
-      background:
-        radial-gradient(circle at 8% 12%, rgba(253, 186, 116, 0.34), transparent 46%),
-        radial-gradient(circle at 92% 16%, rgba(125, 211, 252, 0.38), transparent 48%),
-        radial-gradient(circle at 86% 85%, rgba(167, 243, 208, 0.36), transparent 48%),
-        radial-gradient(circle at 14% 82%, rgba(196, 181, 253, 0.26), transparent 46%),
-        var(--bg);
+      background: var(--body-grad);
       background-attachment: fixed;
       color: var(--text);
       min-height: 100vh;
       padding: calc(env(safe-area-inset-top) + 14px) 14px calc(env(safe-area-inset-bottom) + 24px);
+      transition: background 0.25s ease, color 0.2s ease;
     }
 
     .header {
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 8px;
       background: var(--card);
       border: 1px solid var(--border);
       box-shadow: var(--shadow);
@@ -49,21 +141,55 @@
       padding: 12px 14px;
       margin-bottom: 12px;
     }
-    h1 { font-size: 20px; font-weight: 700; letter-spacing: -0.02em; color: #0f172a; }
+    h1 { font-size: 20px; font-weight: 700; letter-spacing: -0.02em; color: var(--text); }
     .sub { font-size: 12px; color: var(--muted); margin-top: 2px; font-weight: 500; }
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
     .badge {
-      font-size: 11px; font-weight: 700; padding: 5px 11px; border-radius: 999px;
-      border: 1px solid rgba(148, 163, 184, 0.25);
-      background: rgba(255, 255, 255, 0.85);
-      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+      font-size: 11px; font-weight: 700; padding: 5px 10px; border-radius: 999px;
+      border: 1px solid var(--border-subtle);
+      background: var(--badge-bg);
       white-space: nowrap;
     }
-    .badge.syncing { color: var(--warn); background: rgba(254, 243, 199, 0.85); border-color: rgba(251, 191, 36, 0.45); }
-    .badge.done { color: var(--ok); background: rgba(220, 252, 231, 0.88); border-color: rgba(74, 222, 128, 0.45); }
+    .badge.syncing { color: var(--warn); background: var(--badge-sync-bg); border-color: var(--badge-sync-border); }
+    .badge.done { color: var(--ok); background: var(--badge-done-bg); border-color: var(--badge-done-border); }
+
+    .theme-switch {
+      display: inline-flex;
+      align-items: center;
+      background: var(--pills-bg);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 2px;
+      gap: 2px;
+    }
+    .theme-btn {
+      width: 26px;
+      height: 26px;
+      border-radius: 999px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .theme-btn.active {
+      background: var(--accent);
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(14, 165, 233, 0.35);
+    }
 
     .btn-refresh {
       width: 100%;
-      border: 1px solid rgba(255, 255, 255, 0.75);
+      border: 1px solid rgba(255, 255, 255, 0.55);
       background: linear-gradient(135deg, #0ea5e9, #38bdf8);
       color: #ffffff;
       font-size: 15px;
@@ -72,7 +198,7 @@
       border-radius: 16px;
       cursor: pointer;
       margin-bottom: 12px;
-      box-shadow: 0 10px 22px rgba(14, 165, 233, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+      box-shadow: 0 10px 22px rgba(14, 165, 233, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.4);
       transition: transform 0.12s ease, opacity 0.15s ease;
     }
     .btn-refresh:active { transform: scale(0.99); }
@@ -91,13 +217,13 @@
       padding: 11px 13px;
     }
     .sum-box span { font-size: 11px; color: var(--muted); display: block; font-weight: 600; }
-    .sum-box strong { font-size: 16.5px; font-weight: 700; margin-top: 4px; display: block; color: #0f172a; }
+    .sum-box strong { font-size: 16.5px; font-weight: 700; margin-top: 4px; display: block; color: var(--text); }
 
     /* Khối tính dự kiến mở giới hạn + VAT 8% */
     .calc-panel {
       background: var(--card);
-      border: 1px solid rgba(139, 92, 246, 0.35);
-      box-shadow: 0 12px 30px rgba(139, 92, 246, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+      border: 1px solid var(--calc-panel-border);
+      box-shadow: var(--calc-panel-shadow);
       border-radius: 20px;
       padding: 13px;
       margin-bottom: 12px;
@@ -108,7 +234,7 @@
       font-size: 12px;
       font-weight: 700;
       letter-spacing: 0.03em;
-      color: #0f172a;
+      color: var(--text);
       margin-bottom: 9px;
       text-transform: uppercase;
     }
@@ -117,7 +243,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      background: rgba(255, 255, 255, 0.72);
+      background: var(--input-row-bg);
       border: 1px solid var(--border-subtle);
       border-radius: 14px;
       padding: 8px 12px;
@@ -125,7 +251,7 @@
     }
     .calc-input-row label {
       font-size: 12.5px;
-      color: #1e293b;
+      color: var(--text);
       font-weight: 600;
     }
     .days-wrap {
@@ -135,16 +261,15 @@
     }
     .days-input {
       width: 68px;
-      background: #ffffff;
-      border: 1px solid rgba(14, 165, 233, 0.45);
+      background: var(--input-bg);
+      border: 1px solid rgba(14, 165, 233, 0.5);
       border-radius: 10px;
-      color: #0f172a;
+      color: var(--input-color);
       font-size: 15px;
       font-weight: 700;
       text-align: center;
       padding: 6px 8px;
       outline: none;
-      box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.05);
     }
     .days-unit {
       font-size: 12px;
@@ -159,23 +284,23 @@
     .calc-box {
       border-radius: 14px;
       padding: 9px 9px;
-      border: 1px solid rgba(255, 255, 255, 0.8);
+      border: 1px solid transparent;
     }
     .calc-box:nth-child(1) {
-      background: rgba(254, 243, 199, 0.72);
-      border-color: rgba(251, 191, 36, 0.32);
+      background: var(--box1-bg);
+      border-color: var(--box1-border);
     }
     .calc-box:nth-child(2) {
-      background: rgba(224, 242, 254, 0.75);
-      border-color: rgba(56, 189, 248, 0.32);
+      background: var(--box2-bg);
+      border-color: var(--box2-border);
     }
     .calc-box:nth-child(3) {
-      background: rgba(220, 252, 231, 0.75);
-      border-color: rgba(74, 222, 128, 0.34);
+      background: var(--box3-bg);
+      border-color: var(--box3-border);
     }
     .calc-box span {
       font-size: 10px;
-      color: #475569;
+      color: var(--box-label);
       font-weight: 600;
       display: block;
       line-height: 1.25;
@@ -199,7 +324,7 @@
       grid-template-columns: repeat(3, 1fr);
       gap: 6px;
       margin-bottom: 12px;
-      background: rgba(255, 255, 255, 0.58);
+      background: var(--pills-bg);
       border: 1px solid var(--border);
       padding: 4px;
       border-radius: 999px;
@@ -218,7 +343,7 @@
       cursor: pointer;
     }
     .pill.active {
-      background: #0ea5e9;
+      background: var(--accent);
       color: #ffffff;
       box-shadow: 0 4px 12px rgba(14, 165, 233, 0.28);
     }
@@ -234,23 +359,23 @@
       -webkit-backdrop-filter: blur(22px) saturate(160%);
     }
     .card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 9px; }
-    .acc-name { font-size: 14.5px; font-weight: 700; color: #0f172a; }
+    .acc-name { font-size: 14.5px; font-weight: 700; color: var(--text); }
     .acc-id { font-size: 11px; color: var(--muted); margin-top: 2px; font-weight: 500; }
     .tag {
       font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 999px; white-space: nowrap;
     }
-    .tag.ok { background: rgba(220, 252, 231, 0.9); color: #16a34a; border: 1px solid rgba(74, 222, 128, 0.45); }
-    .tag.off { background: rgba(241, 245, 249, 0.9); color: #64748b; border: 1px solid rgba(203, 213, 225, 0.6); }
+    .tag.ok { background: var(--tag-ok-bg); color: var(--ok); border: 1px solid var(--tag-ok-border); }
+    .tag.off { background: var(--tag-off-bg); color: var(--tag-off-color); border: 1px solid var(--tag-off-border); }
 
     .grid {
       display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px;
-      background: rgba(255, 255, 255, 0.62);
-      border: 1px solid rgba(226, 232, 240, 0.7);
+      background: var(--grid-bg);
+      border: 1px solid var(--grid-border);
       padding: 10px;
       border-radius: 14px;
     }
     .col span { font-size: 10.5px; color: var(--muted); display: block; font-weight: 500; }
-    .col strong { font-size: 12.5px; font-weight: 700; margin-top: 2px; display: block; color: #0f172a; }
+    .col strong { font-size: 12.5px; font-weight: 700; margin-top: 2px; display: block; color: var(--text); }
     .empty { text-align: center; color: var(--muted); font-size: 13px; padding: 24px 12px; }
   </style>
 </head>
@@ -260,7 +385,13 @@
       <h1>AdsFlow Live</h1>
       <div id="syncTime" class="sub">Đang đồng bộ số liệu...</div>
     </div>
-    <span id="statusBadge" class="badge syncing">Đang đồng bộ</span>
+    <div class="header-right">
+      <span id="statusBadge" class="badge syncing">Đang đồng bộ</span>
+      <div class="theme-switch" aria-label="Chuyển giao diện Sáng / Tối">
+        <button id="btnLight" class="theme-btn active" type="button" title="Giao diện Sáng">☀️</button>
+        <button id="btnDark" class="theme-btn" type="button" title="Giao diện Tối">🌙</button>
+      </div>
+    </div>
   </div>
 
   <button id="refreshBtn" class="btn-refresh" type="button">Cập nhật số liệu</button>
@@ -272,7 +403,7 @@
     </div>
     <div class="sum-box">
       <span>Tổng NS nhóm đang chạy</span>
-      <strong id="totalActiveBudget" style="color:#16a34a">0 ₫</strong>
+      <strong id="totalActiveBudget" style="color:var(--c-active)">0 ₫</strong>
     </div>
   </div>
 
@@ -289,15 +420,15 @@
     <div class="calc-grid">
       <div class="calc-box">
         <span>Cần mở thêm (Chưa VAT)</span>
-        <strong id="totalNeedOpen" style="color:#d97706">0 ₫</strong>
+        <strong id="totalNeedOpen" style="color:var(--c-need)">0 ₫</strong>
       </div>
       <div class="calc-box">
         <span>Thuế VAT (8%)</span>
-        <strong id="totalVat8" style="color:#0284c7">0 ₫</strong>
+        <strong id="totalVat8" style="color:var(--c-vat)">0 ₫</strong>
       </div>
       <div class="calc-box">
         <span>Tổng tiền + VAT</span>
-        <strong id="totalWithVat" style="color:#16a34a">0 ₫</strong>
+        <strong id="totalWithVat" style="color:var(--c-total)">0 ₫</strong>
       </div>
     </div>
     <div class="calc-note">
@@ -317,9 +448,10 @@
 
   <script>
     // DÁN URL WEB APP GOOGLE APPS SCRIPT CỦA BẠN VÀO ĐÂY:
-    const GAS_URL = "https://script.google.com/macros/s/AKfycbyIKTQlXKOAe2KoucYE8HMzOTnwXv3NyzW1UT-axoIpXqNgi-zyXTvebVMzblExaA0B/exec";
+    const GAS_URL = "PASTE_YOUR_GOOGLE_APPS_SCRIPT_WEB_APP_URL_HERE";
     const DAYS_STORAGE_KEY = "adsflow_forecast_days_v1";
     const SNAPSHOT_STORAGE_KEY = "adsflow_last_snapshot_v1";
+    const THEME_STORAGE_KEY = "adsflow_theme_v1";
 
     let accounts = [];
     let currentUpdatedAt = "";
@@ -333,6 +465,21 @@
       const v = Math.round(Number(amt || 0));
       return cur === "VND" ? fmtNum(v) + " ₫" : `${fmtNum(v)} ${cur}`;
     };
+
+    function applyTheme(theme) {
+      const mode = theme === "dark" ? "dark" : "light";
+      document.documentElement.setAttribute("data-theme", mode);
+      $("btnLight").classList.toggle("active", mode === "light");
+      $("btnDark").classList.toggle("active", mode === "dark");
+      const metaBar = document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]');
+      if (metaBar) {
+        metaBar.setAttribute("content", mode === "dark" ? "black-translucent" : "default");
+      }
+      try { localStorage.setItem(THEME_STORAGE_KEY, mode); } catch (_) {}
+    }
+
+    $("btnLight").addEventListener("click", () => applyTheme("light"));
+    $("btnDark").addEventListener("click", () => applyTheme("dark"));
 
     function getForecastDays() {
       const raw = parseInt($("daysInput").value, 10);
@@ -442,7 +589,7 @@
             : needOpen > 0
               ? `${fmtMoney(needOpen, acc.currency)} (+VAT: ${fmtMoney(needWithVat, acc.currency)})`
               : "Đủ hạn mức (0 ₫)";
-        const needColor = needOpen > 0 ? "#d97706" : "#16a34a";
+        const needColor = needOpen > 0 ? "var(--c-need)" : "var(--c-active)";
 
         return `
           <div class="card">
@@ -455,10 +602,10 @@
             </div>
             <div class="grid">
               <div class="col"><span>Giới hạn cài (TK)</span><strong>${cap}</strong></div>
-              <div class="col"><span>Còn lại theo GH</span><strong style="color:#0284c7">${remCap}</strong></div>
-              <div class="col"><span>Còn lại (Đã nạp)</span><strong style="color:#7c3aed">${remPre}</strong></div>
-              <div class="col"><span>Chi hôm nay / NS chạy</span><strong style="color:${acc.isActiveToday ? "#16a34a" : "#0f172a"}">${spend} / ${budget}</strong></div>
-              <div class="col" style="grid-column: span 2; border-top: 1px solid rgba(148,163,184,0.22); padding-top: 6px; margin-top: 2px;">
+              <div class="col"><span>Còn lại theo GH</span><strong style="color:var(--c-remcap)">${remCap}</strong></div>
+              <div class="col"><span>Còn lại (Đã nạp)</span><strong style="color:var(--c-rempre)">${remPre}</strong></div>
+              <div class="col"><span>Chi hôm nay / NS chạy</span><strong style="color:${acc.isActiveToday ? "var(--c-active)" : "var(--text)"}">${spend} / ${budget}</strong></div>
+              <div class="col" style="grid-column: span 2; border-top: 1px solid var(--border-subtle); padding-top: 6px; margin-top: 2px;">
                 <span>Cần mở giới hạn thêm (${days} ngày)</span>
                 <strong style="color:${needColor}">${needText}</strong>
               </div>
@@ -585,6 +732,9 @@
 
     document.addEventListener("DOMContentLoaded", () => {
       try {
+        const savedTheme = localStorage.getItem(THEME_STORAGE_KEY);
+        applyTheme(savedTheme || "light");
+
         const savedDays = localStorage.getItem(DAYS_STORAGE_KEY);
         if (savedDays && parseInt(savedDays, 10) >= 1) {
           $("daysInput").value = savedDays;
@@ -610,3 +760,9 @@
   </script>
 </body>
 </html>
+"""
+
+with open("index-dual-theme.html", "w", encoding="utf-8") as f:
+    f.write(html_code)
+
+print("DONE: index-dual-theme.html")
